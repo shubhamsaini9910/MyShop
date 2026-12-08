@@ -1,0 +1,11 @@
+import { Link, useNavigate } from "react-router-dom";
+import { Minus, Plus, Trash2, ArrowRight } from "lucide-react";
+import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
+import { money, imageOf } from "../utils/format";
+
+export default function Cart() {
+  const {items,changeQuantity,removeItem,total}=useCart(); const {user}=useAuth(); const navigate=useNavigate();
+  if(!items.length) return <div className="empty-state cart-empty"><div className="empty-icon">🛍</div><h1>Your bag is waiting</h1><p>Looks like you haven't added anything yet.</p><Link className="btn btn-dark" to="/products">Explore collection</Link></div>;
+  return <section className="cart-page"><div className="listing-head"><div><span className="eyebrow">YOUR SELECTION</span><h1>Shopping bag</h1></div><span className="result-count">{items.length} PRODUCTS</span></div><div className="cart-layout"><div className="cart-items">{items.map(item=><article className="cart-item" key={item.key}><img src={imageOf(item.product)} alt={item.product.name}/><div className="cart-item-info"><Link to={`/product/${item.product.id}`}><h3>{item.product.name}</h3></Link><p>{item.variant?.size&&`Size: ${item.variant.size}`} {item.variant?.color&&` · ${item.variant.color}`}</p><strong>{money(item.product.price)}</strong><div className="quantity-control"><button onClick={()=>changeQuantity(item.key,item.quantity-1)}><Minus size={14}/></button><span>{item.quantity}</span><button onClick={()=>changeQuantity(item.key,item.quantity+1)}><Plus size={14}/></button></div></div><button className="remove-btn" onClick={()=>removeItem(item.key)}><Trash2 size={17}/></button></article>)}</div><aside className="summary-card"><h3>Order summary</h3><div><span>Subtotal</span><b>{money(total)}</b></div><div><span>Delivery</span><b>Calculated at checkout</b></div><div className="summary-total"><span>Total</span><strong>{money(total)}</strong></div><button className="btn btn-dark full-btn" onClick={()=>navigate(user?"/checkout":"/login",{state:{from:"/checkout"}})}>Proceed to checkout <ArrowRight size={17}/></button><p className="muted-note">Taxes and delivery details will be confirmed before placing your order.</p></aside></div></section>;
+}
